@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ASCII Rotoscope Studio</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="studio">
+    <aside class="sidebar">
+      <h1>ASCII Rotoscope</h1>
+
+      <div class="panel">Input Source</div>
+      <div class="control">
+        <button class="btn" id="btnFile">Upload Image / Video</button>
+        <input type="file" id="fileInput" accept="image/*,video/*" class="hide">
+        <button class="btn" id="btnWebcam">Live Webcam</button>
+      </div>
+
+      <div class="panel">Grid &amp; Edges</div>
+      <div class="control">
+        <label>Grid Columns <span id="valCols">80</span></label>
+        <input type="range" id="cols" min="20" max="240" value="80">
+      </div>
+      <div class="control">
+        <label>Edge Threshold <span id="valEdge">0.35</span></label>
+        <input type="range" id="edgeThreshold" min="0" max="1" step="0.01" value="0.35">
+      </div>
+      <div class="control">
+        <label>Contrast <span id="valContrast">1.6</span></label>
+        <input type="range" id="contrast" min="0.5" max="3" step="0.05" value="1.6">
+      </div>
+      <div class="control">
+        <label>Luma Key (bg removal) <span id="valLuma">1.00</span></label>
+        <input type="range" id="lumaKey" min="0" max="1" step="0.01" value="1.00">
+      </div>
+      <div class="control">
+        <label><input type="checkbox" id="lumaKeyInvert"> Invert Luma Key (remove dark bg)</label>
+      </div>
+
+      <div class="panel">Rotoscope Mode</div>
+      <div class="control">
+        <label><input type="radio" name="mode" value="edges" checked> Edges Only (Rotoscope)</label>
+        <label><input type="radio" name="mode" value="fill"> Edges + Luminance Shading</label>
+      </div>
+
+      <div class="panel">Color Mode</div>
+      <div class="control">
+        <label>Preset</label>
+        <select id="colorPreset">
+          <option value="green">Terminal Green</option>
+          <option value="red">Neon Red</option>
+          <option value="blue">Electric Blue</option>
+          <option value="cyan">Cyan</option>
+          <option value="magenta">Magenta</option>
+          <option value="yellow">Yellow</option>
+          <option value="orange">Orange</option>
+          <option value="purple">Purple</option>
+          <option value="white">White</option>
+          <option value="tint">Custom Tint</option>
+      </select>
+      </div>
+      <div class="control tint-control" id="tintControl" style="display:none">
+        <label>Tint Colour</label>
+        <input type="color" id="tintColor" value="#00ff41" class="color-picker">
+      </div>
+      <div class="control">
+        <label>Edge Colour</label>
+          <option value="ink">Ink on Paper</option>
+          <option value="rainbow">Rainbow (animated)</option>
+          <option value="gradient">Gradient (dual colour)</option>
+        </select>
+      </div>
+      <div class="control">
+        <label>Edge Colour</label>
+        <input type="color" id="edgeColor" value="#00ff41">
+      </div>
+      <div class="control">
+        <label>Fill Colour</label>
+        <input type="color" id="fillColor" value="#00ff41">
+      </div>
+      <div class="control gradient-options" id="gradientOpts" style="display:none">
+        <label>Gradient Start</label>
+        <input type="color" id="gradStart" value="#ff0055">
+        <label>Gradient End</label>
+        <input type="color" id="gradEnd" value="#00ffaa">
+        <label>Gradient By</label>
+        <select id="gradBy">
+          <option value="luma">Luminance</option>
+          <option value="x">X Position</option>
+          <option value="y">Y Position</option>
+        </select>
+      </div>
+      <div class="control">
+        <label><input type="checkbox" id="edgeFillDiff"> Edge &amp; Fill Different Colours</label>
+      </div>
+
+      <div class="panel">Typography</div>
+      <div class="control">
+        <label>Glyph Set (atlas updates live)</label>
+        <input type="text" id="glyphChars" value=" @%#+=-.:*;!1234567890ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz|/\&lt;&gt;[](){}?&amp;$" maxlength="200">
+        <small>Required chars {@ % + = - . | / \ space} are added automatically.</small>
+      </div>
+      <div class="control">
+        <label>Density Ramp (dark &rarr; light)</label>
+        <input type="text" id="densityRamp" value="@%#+=-. " maxlength="64">
+        <small>Used in Edges + Shading mode for non-edge cells.</small>
+      </div>
+
+      <div class="panel">Export</div>
+      <div class="control">
+        <button class="btn" id="btnCopy">Copy ASCII Text</button>
+        <button class="btn" id="btnTxt">Download .TXT</button>
+        <button class="btn" id="btnPng">Export Crisp PNG</button>
+        <button class="btn rec" id="btnRecord">Record WebM (60 FPS)</button>
+      </div>
+    </aside>
+
+    <div class="viewport" id="viewport">
+      <canvas id="glCanvas"></canvas>
+      <video id="sourceVideo" hidden muted playsinline></video>
+      <div class="fps-badge" id="fpsBadge">FPS: --  ms: --</div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="rendererwebglAscii.js"></script>
+  <script src="renderertextExporter.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
